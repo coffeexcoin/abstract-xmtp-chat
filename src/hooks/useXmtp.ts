@@ -2,8 +2,7 @@
 
 import { createContext, useContext, useState, useCallback, useRef, useEffect } from "react";
 import type { Client } from "@xmtp/browser-sdk";
-import { useGlobalWalletSignerClient } from "@abstract-foundation/agw-react";
-import { useAccount } from "wagmi";
+import { useAccount, useWalletClient } from "wagmi";
 import { createXmtpClient } from "@/lib/xmtp";
 
 export interface XmtpState {
@@ -32,7 +31,7 @@ export function useXmtpClient(): XmtpState {
   const initRef = useRef(false);
 
   const { address } = useAccount();
-  const { data: signerClient } = useGlobalWalletSignerClient();
+  const { data: signerClient } = useWalletClient();
 
   const initialize = useCallback(async () => {
     if (!address || !signerClient || initRef.current) return;
