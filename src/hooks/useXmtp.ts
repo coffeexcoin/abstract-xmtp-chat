@@ -30,18 +30,17 @@ export function useXmtpClient(): XmtpState {
   const [error, setError] = useState<string | null>(null);
   const initRef = useRef(false);
 
-  const { address } = useAccount();
-  const { data: signerClient } = useWalletClient();
+  const { data: walletClient } = useWalletClient();
 
   const initialize = useCallback(async () => {
-    if (!address || !signerClient || initRef.current) return;
+    if (!walletClient || !walletClient.account.address || initRef.current) return;
 
     initRef.current = true;
     setIsInitializing(true);
     setError(null);
 
     try {
-      const xmtpClient = await createXmtpClient(address, signerClient);
+      const xmtpClient = await createXmtpClient(walletClient);
       setClient(xmtpClient);
     } catch (err) {
       const message =
@@ -52,7 +51,7 @@ export function useXmtpClient(): XmtpState {
     } finally {
       setIsInitializing(false);
     }
-  }, [address, signerClient]);
+  }, [walletClient]);
 
   const disconnect = useCallback(() => {
     if (client) {
@@ -65,10 +64,10 @@ export function useXmtpClient(): XmtpState {
 
   // Reset when wallet disconnects
   useEffect(() => {
-    if (!address && client) {
+    if (!walletClient || !walletClient.account.address && client) {
       disconnect();
     }
-  }, [address, client, disconnect]);
+  }, [walletClient, client, disconnect]);
 
   // Clean up on unmount
   useEffect(() => {

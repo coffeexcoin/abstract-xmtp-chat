@@ -4,7 +4,7 @@ import {
   IdentifierKind,
   type Identifier,
 } from "@xmtp/browser-sdk";
-import type { WalletClient } from "viem";
+import type { Account, Chain, Transport, WalletClient } from "viem";
 import { toBytes } from "viem";
 
 /** Abstract chain ID */
@@ -14,23 +14,22 @@ const ABSTRACT_CHAIN_ID = BigInt(2741);
  * Creates an XMTP SCW signer from an Abstract Global Wallet signer client.
  */
 export function createXmtpSigner(
-  address: `0x${string}`,
-  walletClient: WalletClient
+  walletClient: WalletClient<Transport, Chain, Account>
 ): Signer {
   return {
     type: "SCW",
     getIdentifier: () => ({
-      identifier: address.toLowerCase(),
+      identifier: walletClient.account.address.toLowerCase(),
       identifierKind: IdentifierKind.Ethereum,
     }),
     signMessage: async (message: string) => {
       const signature = await walletClient.signMessage({
-        account: address,
+        account: walletClient.account,
         message,
       });
       return toBytes(signature);
     },
-    getChainId: () => ABSTRACT_CHAIN_ID,
+    getChainId: () => BigInt(walletClient.chain.id),
   };
 }
 
@@ -38,10 +37,9 @@ export function createXmtpSigner(
  * Creates an XMTP client from an AGW signer.
  */
 export async function createXmtpClient(
-  address: `0x${string}`,
-  walletClient: WalletClient
+  walletClient: WalletClient<Transport, Chain, Account>
 ): Promise<Client> {
-  const signer = createXmtpSigner(address, walletClient);
+  const signer = createXmtpSigner(walletClient);
   const client = await Client.create(signer, {
     env: "production",
     appVersion: "abstract-xmtp-chat/1.0.0",
